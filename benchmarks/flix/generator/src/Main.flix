@@ -46,15 +46,9 @@ def sumGen(a: Int64, g: Gen): Int64 =
 def runGenerator(n: Int64): Int64 =
     sumGen(0i64, generate(() -> iterate(make(n))))
 
-def argN(default: Int64): Int64 \ Sys.Env.Env =
-    match List.head(Sys.Env.getArgs()) {
-        case Some(s) => match Int64.fromString(s) {
-            case Some(v) => v
-            case None    => default
-        }
-        case None => default
-    }
-
 def main(): Unit \ IO =
     let n = Sys.Env.runWithIO(() -> argN(5i64));
     println(runGenerator(n))
+
+def argN(d: Int64): Int64 \ Sys.Env.Env =
+    List.head(Sys.Env.getArgs()) |> Option.flatMap(Int64.fromString) |> Option.getWithDefault(d)
