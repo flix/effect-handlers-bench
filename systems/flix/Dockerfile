@@ -1,8 +1,8 @@
 FROM effecthandlers/effect-handlers:base
 
-# Install Java (Flix 0.74.0 requires Java 21+) and curl
+# Install Java (Flix 0.74.0 requires Java 21+), curl, and make (drives the benchmark Makefile)
 RUN sudo apt-get update && \
-    sudo apt-get install -y openjdk-21-jdk-headless curl
+    sudo apt-get install -y openjdk-21-jdk-headless curl make
 
 # Install Flix 0.74.0 (a self-contained compiler jar)
 RUN sudo mkdir -p /opt/flix && \
@@ -13,5 +13,5 @@ RUN sudo mkdir -p /opt/flix && \
 ENV FLIX_JAR=/opt/flix/flix.jar
 
 # Final steps
-ENV DEBIAN_FRONTEND teletype
+ENV DEBIAN_FRONTEND=teletype
 CMD ["/bin/bash"]
