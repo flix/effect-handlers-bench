@@ -13,8 +13,9 @@ FLIX_JAR ?= $(abspath ../../flix.jar)
 FLIX := java -jar $(FLIX_JAR)
 
 # JVM flags for the wrapper: large stack for deep recursion / deep handler stacks,
-# large heap for the lazy generator / wide non-deterministic search.
-JVMFLAGS := -Xss512m -Xmx8g
+# large heap for the lazy generator / wide non-deterministic search, and the serial
+# GC to avoid parallel-GC variance on short-lived, single-threaded benchmark runs.
+JVMFLAGS := -Xss512m -Xmx8g -XX:+UseSerialGC
 
 # value first, ref second (Flix Ref.put). $$ escapes for the generated shell script.
 define build_one
