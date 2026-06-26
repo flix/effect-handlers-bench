@@ -1,6 +1,6 @@
 [package]
 name        = "fibonacci_recursive"
 description = "test"
-version     = "0.1.0"
+version     = "1.0.0"
 flix        = "0.74.0"
 authors     = ["Magnus Madsen <magnus-madsen@users.noreply.github.com>"]
