@@ -1,6 +1,6 @@
 DOCKERHUB=effecthandlers/effect-handlers
 
-all: bench_eff bench_hia bench_koka bench_links bench_ocaml
+all: bench_eff bench_hia bench_koka bench_links bench_ocaml bench_flix
 
 system_base:
 	docker build --build-arg UID=$$(id -u) --build-arg GID=$$(id -g) -t $(DOCKERHUB):base systems
@@ -112,6 +112,18 @@ bench_ocaml: system_ocaml
 test_ocaml: system_ocaml
 	docker run -v $(shell pwd):/source $(DOCKERHUB):ocaml \
 		make -C /source/benchmarks/ocaml test
+
+# Flix
+system_flix: system_base
+	docker build -t $(DOCKERHUB):flix systems/flix
+
+bench_flix: system_flix
+	docker run -it --init -v $(shell pwd):/source $(DOCKERHUB):flix \
+		make -C /source/benchmarks/flix
+
+test_flix: system_flix
+	docker run -v $(shell pwd):/source $(DOCKERHUB):flix \
+		make -C /source/benchmarks/flix test
 
 clean:
 	rm -f _results *~

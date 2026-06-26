@@ -1,0 +1,6 @@
+[package]
+name        = "product_early"
+description = "test"
+version     = "0.1.0"
+flix        = "0.74.0"
+authors     = ["John Doe <john@example.com>"]
