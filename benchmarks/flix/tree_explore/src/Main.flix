@@ -17,42 +17,43 @@ def make(n: Int64): Tree =
         Tree.Node(t, n, t)
     }
 
-def explore(t: Tree, st: Ref[Int64, r]): Int64 \ {Choose, r} =
-    match t {
-        case Tree.Leaf => Ref.get(st)
-        case Tree.Node(l, v, rt) =>
-            let nxt = if (Choose.branch()) l else rt;
-            Ref.put(operator(Ref.get(st), v), st);
-            operator(v, explore(nxt, st))
-    }
-
-def paths(tree: Tree, st: Ref[Int64, r]): List[Int64] \ r =
-    run {
-        explore(tree, st) :: Nil
-    } with handler Choose {
-        def branch(_, resume) = resume(true) ::: resume(false)
-    }
-
-def teLoop(i: Int64, tree: Tree, st: Ref[Int64, r]): Int64 \ r =
-    if (i == 0i64) Ref.get(st)
-    else {
-        let m = match List.maximum(paths(tree, st)) {
-            case Some(x) => x
-            case None    => 0i64
-        };
-        Ref.put(m, st);
-        teLoop(i - 1i64, tree, st)
-    }
-
-def runTreeExplore(n: Int64): Int64 =
+def run1(n: Int64): Int64 =
     region rc {
-        let st = Ref.fresh(rc, 0i64);
-        teLoop(10i64, make(n), st)
+        let tree = make(n);
+        let state = Ref.fresh(rc, 0i64);
+
+        def explore(t) = match t {
+            case Tree.Leaf => Ref.get(state)
+            case Tree.Node(l, v, r) =>
+                let next = if (Choose.branch()) l else r;
+                Ref.put(operator(Ref.get(state), v), state);
+                operator(v, explore(next))
+        };
+
+        def paths() =
+            run {
+                explore(tree) :: Nil
+            } with handler Choose {
+                def branch(_, resume) = resume(true) ::: resume(false)
+            };
+
+        def loop(i) =
+            if (i == 0i64) Ref.get(state)
+            else {
+                let m = match List.maximum(paths()) {
+                    case Some(x) => x
+                    case None    => 0i64
+                };
+                Ref.put(m, state);
+                loop(i - 1i64)
+            };
+
+        loop(10i64)
     }
 
 def main(): Unit \ IO =
     let n = Sys.Env.runWithIO(() -> argN(5i64));
-    println(runTreeExplore(n))
+    println(run1(n))
 
 def argN(d: Int64): Int64 \ Sys.Env.Env =
     List.head(Sys.Env.getArgs()) |> Option.flatMap(Int64.fromString) |> Option.getWithDefault(d)
