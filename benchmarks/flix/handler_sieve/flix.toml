@@ -3,4 +3,4 @@ name        = "handler_sieve"
 description = "test"
 version     = "0.1.0"
 flix        = "0.74.0"
-authors     = ["John Doe <john@example.com>"]
+authors     = ["Magnus Madsen <magnus-madsen@users.noreply.github.com>"]
